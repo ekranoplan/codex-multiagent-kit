@@ -1,0 +1,6 @@
+# Manager（統括責任者）
+model = "gpt-6.3-astra"
+model_reasoning_effort = "high"
+
+[agents]
+enabled = true
