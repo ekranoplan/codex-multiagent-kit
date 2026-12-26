@@ -1,0 +1,8 @@
+/AGENTS.md
+/.codex/
+
+# Rust dashboard
+/dashboard/config.json
+/dashboard/target/
+/dashboard/**/*.rs.bk
+/dashboard/**/*.pdb
