@@ -59,12 +59,12 @@ conflicts=$(
     done
 )
 
-copy_options=-Rn
+copy_options=(-R --update=none)
 if [[ -n $conflicts ]]; then
     printf '以下のファイルはすでに存在します。\n%s\n' "$conflicts" >&2
     confirm_or_exit '上書きしますか？'
-    copy_options=-R
+    copy_options=(-R)
 fi
 
-cp "$copy_options" -- "$template/." "$destination/"
+cp "${copy_options[@]}" -- "$template/." "$destination/"
 printf '%s のテンプレートを %s にコピーしました。\n' "$purpose" "$work_dir"
