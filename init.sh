@@ -1,6 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+confirm_or_exit() {
+    local answer
+    printf '%s [y/N] ' "$1" >&2
+    if ! IFS= read -r answer || [[ $answer != [yY] ]]; then
+        printf 'コピーを中止しました。\n' >&2
+        exit 1
+    fi
+}
+
 if [[ $# -ne 2 || -z $1 || -z $2 ]]; then
     printf '使い方: %s <用途> <ワーキングディレクトリ>\n' "$0" >&2
     exit 2
@@ -16,7 +25,16 @@ if [[ $purpose == */* || $purpose == . || $purpose == .. || ! -d $template || -L
     exit 1
 fi
 
-mkdir -p -- "$work_dir"
+if [[ ! -d $work_dir ]]; then
+    if [[ -e $work_dir || -L $work_dir ]]; then
+        printf 'コピー先がディレクトリではありません: %s\n' "$work_dir" >&2
+        exit 1
+    fi
+    printf 'コピー先のディレクトリがありません: %s\n' "$work_dir" >&2
+    confirm_or_exit '作成しますか？'
+    mkdir -p -- "$work_dir"
+fi
+
 destination=$(CDPATH='' cd -- "$work_dir/" && pwd -P)
 if [[ "$destination/" == "$template/"* ]]; then
     printf 'テンプレート自身やその配下にはコピーできません。\n' >&2
@@ -43,11 +61,8 @@ conflicts=$(
 
 copy_options=-Rn
 if [[ -n $conflicts ]]; then
-    printf '以下のファイルはすでに存在します。\n%s\n上書きしますか？ [y/N] ' "$conflicts" >&2
-    if ! IFS= read -r answer || [[ $answer != [yY] ]]; then
-        printf 'コピーを中止しました。\n' >&2
-        exit 1
-    fi
+    printf '以下のファイルはすでに存在します。\n%s\n' "$conflicts" >&2
+    confirm_or_exit '上書きしますか？'
     copy_options=-R
 fi
 
